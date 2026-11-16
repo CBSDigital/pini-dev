@@ -298,17 +298,20 @@ class File(up_path.Path):  # pylint: disable=too-many-public-methods
         """
         return self.extn in ['py', 'ma', 'nk', 'txt', 'atom']
 
-    def matches(self, other):
+    def matches(self, other, ignore_eol=False):
         """Test if this file matches another one.
 
         Args:
             other (str): path to other file
+            ignore_eol (bool): ignore line endings (will error on binary)
 
         Returns:
             (bool): whether files match
         """
         up_utils.error_on_file_system_disabled()
         _other = File(other)
+        if ignore_eol:
+            return self.read() == _other.read()
         return filecmp.cmp(self.path, _other.path)
 
     def move_to(self, target, force=False):

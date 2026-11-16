@@ -554,6 +554,8 @@ class PHWorkTab:
             self.ui.WTasks.redraw()
             self.ui.WTasks.select_text(_work.task)
         if _work.tag not in self.ui.WTags.all_data():
+            if self.work_dir is not _work.work_dir:
+                self.work_dir.find_works(force=True)
             self.ui.WTags.redraw()
             self.ui.WTags.select_data(_work.tag)
         self.ui.WWorks.redraw()

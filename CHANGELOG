@@ -1,3 +1,14 @@
+## [11.17.0] - Mon 2026-11-16 10:48
+### Summary
+ - Pini Helper:
+    - maya attach lookdev bugfix error on session/publish cache out of sync (mcapton),
+    - bugfix error on save to work dir outside session cache (bshepperd),
+### Updated
+ - pini.utils.File.matches added ignore_eol flag,
+ - pini.pipe.CACHE.CCPOutputFile.find_lookdev_shaders bugfix error on session cache out of sync with publish cache,
+ - pini.tools.helper bugfix error on save if work dir missing from cache,
+
+
 ## [11.16.0] - Tue 2026-11-10 08:41
 ### Summary
  - Pini Helper:

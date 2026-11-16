@@ -121,6 +121,11 @@ class CCPOutputFile(elem.CPOutputFile, ccp_out_base.CCPOutputBase):
             _lookdevs.sort(key=operator.methodcaller('mtime'))
             _ld_pub = _lookdevs[-1]
             _LOGGER.debug(' - RECENT %s', _ld_pub)
-        _ld = pipe.CACHE.obt(_ld_pub)
+        _ld = _out.entity.obt_output(_ld_pub, catch=True)
+        if not _ld:
+            _LOGGER.info(
+                ' - LOOKDEV MISSING FROM OUTPUTS CACHE - FORCE REREAD %s',
+                _ld_pub)
+            _ld = _out.entity.obt_output(_ld_pub, force=True)
 
         return _ld
