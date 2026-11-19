@@ -630,10 +630,13 @@ class CPOutputBase:
         if 'ver_n' in _data:
             _ver_pad = self.job.cfg['tokens']['ver']['len']
             _data['ver'] = str(_data.pop('ver_n')).zfill(_ver_pad)
-        if 'entity_path' not in _data:
-            _data['entity_path'] = self.entity.path
-        if 'entity' not in _data:
-            _data['entity'] = self.entity.name
+        for _key, _val in [
+                ('entity_path', self.entity.path),
+                ('entity', self.entity.name),
+                ('task', self.task),
+        ]:
+            if _key not in _data:
+                _data[_key] = _val
         _LOGGER.debug(' - DATA %s', _data)
 
         _path = _tmpl.format(**_data)
