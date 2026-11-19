@@ -26,8 +26,7 @@ class CPTemplate(lucidity.Template):
 
     def __init__(
             self, pattern, name=None, anchor=lucidity.Template.ANCHOR_END,
-            separate_dir=False, path_type=None, job=None, alt=None,
-            source=None):
+            path_type=None, job=None, alt=None, source=None, regex=None):
         """Constructor.
 
         For a dcc template override the dcc needs to be at the front of the
@@ -42,9 +41,6 @@ class CPTemplate(lucidity.Template):
             pattern (str): template pattern
             name (str): template name
             anchor (Enum): anchor type (default is Template.ANCHOR_END)
-            separate_dir (bool): check dir first and then filename - this
-                allows more complex paths to be parsed successfully
-                (eg. abc files with many tokens)
             path_type (str): specify path type (d for dir, f for file)
             job (CPJob): template job (used to validate tokens)
             alt (int): this is used to prioritise different versions of the
@@ -53,13 +49,12 @@ class CPTemplate(lucidity.Template):
                 used for caching, but the alt1 pattern will still be valid
                 and appear in output lists
             source (CPTemplate): original source of this template (if any)
+            regex (Pattern): pre-compiled regex for this pattern/anchor -
+                this allows the (relatively expensive) regex construction
+                to be skipped when duplicating a template with an
+                unchanged pattern
         """
-
-        # Deprecate 23/10/24 - better to use regex, or need to reimplement
-        # to accomodate regex with / divider confusing splitter
-        self._separate_dir = separate_dir
-        assert not separate_dir
-
+        self._regex = regex
         _pattern = pattern
         super().__init__(
             name, _pattern, anchor,
@@ -96,6 +91,30 @@ class CPTemplate(lucidity.Template):
         self.cmp_key = (
             not bool(self.dcc), not bool(self.profile),
             10000 - len(self.pattern), self.type_)
+
+    def _construct_regular_expression(self, pattern):
+        """Build the regex used to parse the given pattern.
+
+        This is overloaded to cache the regex for this template's own
+        pattern. The parent class rebuilds the regex on construction and
+        on every parse call, which is relatively expensive (it dominates
+        the cost of both), so caching it here speeds up parsing and
+        allows the regex to be passed on to duplicates with an unchanged
+        pattern.
+
+        Args:
+            pattern (str): pattern to build regex for
+
+        Returns:
+            (Pattern): compiled regex
+        """
+        _is_own = pattern == self.pattern
+        if _is_own and self._regex is not None:
+            return self._regex
+        _regex = super()._construct_regular_expression(pattern)
+        if _is_own:
+            self._regex = _regex
+        return _regex
 
     @property
     def dcc(self):
@@ -171,7 +190,7 @@ class CPTemplate(lucidity.Template):
             _pattern = norm_path(_root)
         return self.duplicate(pattern=_pattern, name=name)
 
-    def duplicate(self, name=None, pattern=None, separate_dir=None):
+    def duplicate(self, name=None, pattern=None):
         """Duplicate this template.
 
         Embedded data and anchor are maintained.
@@ -179,17 +198,17 @@ class CPTemplate(lucidity.Template):
         Args:
             name (str): update name
             pattern (str): update pattern
-            separate_dir (bool): update separate_dir setting
 
         Returns:
             (CPTemplate): duplicate
         """
-        _separate_dir = (
-            self._separate_dir if separate_dir is None else separate_dir)
+        _pattern = pattern or self.pattern
+        _regex = self._regex if _pattern == self.pattern else None
+
         _tmpl = CPTemplate(
-            name=name or self.name, pattern=pattern or self.pattern,
-            anchor=self.anchor, separate_dir=_separate_dir,
-            path_type=self.path_type, job=self.job, source=self.source)
+            name=name or self.name, pattern=_pattern, anchor=self.anchor,
+            path_type=self.path_type, job=self.job, source=self.source,
+            regex=_regex)
         _tmpl.embedded_data.update(self.embedded_data)
         return _tmpl
 
@@ -396,7 +415,6 @@ class CPTemplate(lucidity.Template):
 
         Maintains applied data so that this data is still returned in
         the parse result. Remaps data to check parse was successful.
-        Also applies separate dir mode.
 
         Args:
             path (str): path to parse
@@ -407,9 +425,6 @@ class CPTemplate(lucidity.Template):
         """
         _LOGGER.debug('PARSE %s', path)
         _path = path
-        if self._separate_dir:
-            _LOGGER.debug(' - SEPARATE DIR')
-            return self._parse_dir_then_filename(_path)
 
         _LOGGER.debug(' - PATTERN %s', self.pattern)
         try:
@@ -435,36 +450,6 @@ class CPTemplate(lucidity.Template):
             _LOGGER.log(9, ' - REMAP FAILED')
             raise lucidity.ParseError('Tokens failed to map back to path')
         _LOGGER.log(9, ' - ACCEPTED')
-
-        return _data
-
-    def _parse_dir_then_filename(self, path):
-        """Parse directory and then filename.
-
-        This implements the separate_dir feature.
-
-        Args:
-            path (str): path to parse
-
-        Returns:
-            (dict): token/value data
-        """
-        _LOGGER.log(9, ' - PARSE SEPARATE DIR %s', path)
-
-        # Extract data from dir
-        _dir = File(path).dir
-        _dir_tmpl = self.duplicate(
-            'tmp', File(self.pattern).dir, separate_dir=False)
-        _LOGGER.log(9, ' - DIR TMPL %s %s', _dir_tmpl, _dir_tmpl.anchor)
-        _data = _dir_tmpl.parse(_dir)
-
-        _file = File(path).filename
-        _file_tmpl = self.duplicate(
-            'tmp', File(self.pattern).filename, separate_dir=False)
-        _file_tmpl = _file_tmpl.apply_data(**_data)
-        _file_data = _file_tmpl.parse(_file)
-
-        _data.update(_file_data)
 
         return _data
 
@@ -559,7 +544,6 @@ def build_job_templates(job, catch=True):
 
             # Determine whether dir is to be separated + anchor type
             _anchor = lucidity.Template.ANCHOR_END
-            _separate_dir = False
             if (
                     'render' in _name or
                     'mov' in _name):
@@ -581,7 +565,7 @@ def build_job_templates(job, catch=True):
             _path_type = _to_path_type(name=_name, pattern=_pattern)
             _tmpl = CPTemplate(
                 name=_name, pattern=_pattern, anchor=_anchor, job=job,
-                separate_dir=_separate_dir, path_type=_path_type, alt=_alt)
+                path_type=_path_type, alt=_alt)
             _tmpls[_name].append(_tmpl)
 
     _build_seq_dir_tmpls(_tmpls, job=job)

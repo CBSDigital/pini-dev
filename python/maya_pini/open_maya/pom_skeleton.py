@@ -321,9 +321,10 @@ class CSkeleton:  # pylint: disable=too-many-public-methods
         Returns:
             (PHIKNode): HIK system
         """
-        # from maya_pini import hik
-        # return self.root.find
-        raise NotImplementedError
+        from maya_pini import hik
+        _node = single(
+            self.root.plug['Character'].find_connections(plugs=False))
+        return hik.PHIKNode(_node)
 
     def find_joint(self, name, side=None, catch=True):
         """Find a joint in this skeleton.

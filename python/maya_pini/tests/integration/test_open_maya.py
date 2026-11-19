@@ -189,6 +189,7 @@ class TestOpenMaya(unittest.TestCase):
         assert _mesh.n_edges == 12
         assert _mesh.n_faces == 6
         assert _mesh.n_vtxs == 8
+        assert _mesh in pom.find_meshes()
 
         _vtx_3 = _mesh.to_vtx(3)
         _pt_3 = pom.to_p(_vtx_3)

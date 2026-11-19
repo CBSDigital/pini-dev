@@ -149,17 +149,28 @@ class PRRepo(Dir):
 
         return sorted(_vers)
 
-    def pull(self, repo=None):
+    def pull(self, repo=None, force=False):
         """Pull this repo's dev code.
 
         Args:
             repo (GitRepo): override repo
+            force (bool): discard any local changes/commits and hard
+                reset to the remote tracking branch
         """
         dprint('PULLING', self)
         _repo = repo or self.git_repo
         print(' - PATH', _repo.working_dir)
         print(' - REPO', _repo)
-        print(' -', _repo.git.pull())
+        if not force:
+            print(' -', _repo.git.pull())
+            return
+
+        # Flush local changes + commits and match remote exactly
+        _branch = _repo.active_branch
+        _remote = _branch.tracking_branch()
+        assert _remote
+        print(' - FETCH', _repo.git.fetch())
+        print(' - RESET', _repo.git.reset('--hard', _remote.name))
 
     def push(self, message, repo=None, force=False):
         """Push this repo's dev code.

@@ -1,3 +1,20 @@
+## [11.18.0] - Thu 2026-11-19 12:58
+### Summary
+ - Pini Helper:
+    - substance texture export added handling for bit tokens in texture path (blee),
+### Updated
+ - pini.pipe.CPTemplate removed deprecated separate_dir flag,
+ - pini.pipe.CPTemplate added regex arg to avoid recompile regex on duplicate,
+ - pini.tools.release.PRRepo.pull added force flag,
+ - maya_pini.open_maya.CSkeleton.find_hik implemented,
+ - maya_pini.hik.HIK_BONES added,
+ - maya_pini.hik.PHIKNode.to_jnt added,
+ - maya_pini.hik.build_hik auto build mapping if skel bones match HIK names,
+ - maya_pini.hik.buikd_hik added auto interpolate straighten arms,
+ - maya_pini.tex.Shader.se added,
+ - spainter_pini.p_pipe.to_tex_output added handling for bit token,
+
+
 ## [11.17.0] - Mon 2026-11-16 10:48
 ### Summary
  - Pini Helper:

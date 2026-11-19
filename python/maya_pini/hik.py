@@ -8,7 +8,7 @@ import pprint
 
 from pini import pipe, qt, icons
 from pini.dcc import pipe_ref
-from pini.utils import single, passes_filter, EMPTY
+from pini.utils import single, passes_filter, EMPTY, check_heart
 
 from maya_pini import ui, open_maya as pom
 from maya_pini.utils import process_deferred_events, restore_ns, set_namespace
@@ -22,6 +22,65 @@ SRC_LIST = ui.OptionMenuGrp('hikSourceList')
 
 CONTROL_RIG = 'Control Rig'
 STANCE = 'Stance'
+
+HIK_BONES = [
+    'Head', 'Hips', 'LeafLeftArmRoll1', 'LeafLeftArmRoll2', 'LeafLeftArmRoll3',
+    'LeafLeftArmRoll4', 'LeafLeftArmRoll5', 'LeafLeftForeArmRoll1',
+    'LeafLeftForeArmRoll2', 'LeafLeftForeArmRoll3', 'LeafLeftForeArmRoll4',
+    'LeafLeftForeArmRoll5', 'LeafLeftLegRoll1', 'LeafLeftLegRoll2',
+    'LeafLeftLegRoll3', 'LeafLeftLegRoll4', 'LeafLeftLegRoll5',
+    'LeafLeftUpLegRoll1', 'LeafLeftUpLegRoll2', 'LeafLeftUpLegRoll3',
+    'LeafLeftUpLegRoll4', 'LeafLeftUpLegRoll5', 'LeafRightArmRoll1',
+    'LeafRightArmRoll2', 'LeafRightArmRoll3', 'LeafRightArmRoll4',
+    'LeafRightArmRoll5', 'LeafRightForeArmRoll1', 'LeafRightForeArmRoll2',
+    'LeafRightForeArmRoll3', 'LeafRightForeArmRoll4', 'LeafRightForeArmRoll5',
+    'LeafRightLegRoll1', 'LeafRightLegRoll2', 'LeafRightLegRoll3',
+    'LeafRightLegRoll4', 'LeafRightLegRoll5', 'LeafRightUpLegRoll1',
+    'LeafRightUpLegRoll2', 'LeafRightUpLegRoll3', 'LeafRightUpLegRoll4',
+    'LeafRightUpLegRoll5', 'LeftArm', 'LeftArmRoll', 'LeftFingerBase',
+    'LeftFoot', 'LeftFootExtraFinger1', 'LeftFootExtraFinger2',
+    'LeftFootExtraFinger3', 'LeftFootExtraFinger4', 'LeftFootIndex1',
+    'LeftFootIndex2', 'LeftFootIndex3', 'LeftFootIndex4', 'LeftFootMiddle1',
+    'LeftFootMiddle2', 'LeftFootMiddle3', 'LeftFootMiddle4', 'LeftFootPinky1',
+    'LeftFootPinky2', 'LeftFootPinky3', 'LeftFootPinky4', 'LeftFootRing1',
+    'LeftFootRing2', 'LeftFootRing3', 'LeftFootRing4', 'LeftFootThumb1',
+    'LeftFootThumb2', 'LeftFootThumb3', 'LeftFootThumb4', 'LeftForeArm',
+    'LeftForeArmRoll', 'LeftHand', 'LeftHandExtraFinger1',
+    'LeftHandExtraFinger2', 'LeftHandExtraFinger3', 'LeftHandExtraFinger4',
+    'LeftHandIndex1', 'LeftHandIndex2', 'LeftHandIndex3', 'LeftHandIndex4',
+    'LeftHandMiddle1', 'LeftHandMiddle2', 'LeftHandMiddle3', 'LeftHandMiddle4',
+    'LeftHandPinky1', 'LeftHandPinky2', 'LeftHandPinky3', 'LeftHandPinky4',
+    'LeftHandRing1', 'LeftHandRing2', 'LeftHandRing3', 'LeftHandRing4',
+    'LeftHandThumb1', 'LeftHandThumb2', 'LeftHandThumb3', 'LeftHandThumb4',
+    'LeftInFootExtraFinger', 'LeftInFootIndex', 'LeftInFootMiddle',
+    'LeftInFootPinky', 'LeftInFootRing', 'LeftInFootThumb',
+    'LeftInHandExtraFinger', 'LeftInHandIndex', 'LeftInHandMiddle',
+    'LeftInHandPinky', 'LeftInHandRing', 'LeftInHandThumb', 'LeftLeg',
+    'LeftLegRoll', 'LeftShoulder', 'LeftShoulderExtra', 'LeftToeBase',
+    'LeftUpLeg', 'LeftUpLegRoll', 'Neck', 'Neck1', 'Neck2', 'Neck3', 'Neck4',
+    'Neck5', 'Neck6', 'Neck7', 'Neck8', 'Neck9', 'Reference', 'RightArm',
+    'RightArmRoll', 'RightFingerBase', 'RightFoot', 'RightFootExtraFinger1',
+    'RightFootExtraFinger2', 'RightFootExtraFinger3', 'RightFootExtraFinger4',
+    'RightFootIndex1', 'RightFootIndex2', 'RightFootIndex3', 'RightFootIndex4',
+    'RightFootMiddle1', 'RightFootMiddle2', 'RightFootMiddle3',
+    'RightFootMiddle4', 'RightFootPinky1', 'RightFootPinky2', 'RightFootPinky3',
+    'RightFootPinky4', 'RightFootRing1', 'RightFootRing2', 'RightFootRing3',
+    'RightFootRing4', 'RightFootThumb1', 'RightFootThumb2', 'RightFootThumb3',
+    'RightFootThumb4', 'RightForeArm', 'RightForeArmRoll', 'RightHand',
+    'RightHandExtraFinger1', 'RightHandExtraFinger2', 'RightHandExtraFinger3',
+    'RightHandExtraFinger4', 'RightHandIndex1', 'RightHandIndex2',
+    'RightHandIndex3', 'RightHandIndex4', 'RightHandMiddle1',
+    'RightHandMiddle2', 'RightHandMiddle3', 'RightHandMiddle4',
+    'RightHandPinky1', 'RightHandPinky2', 'RightHandPinky3', 'RightHandPinky4',
+    'RightHandRing1', 'RightHandRing2', 'RightHandRing3', 'RightHandRing4',
+    'RightHandThumb1', 'RightHandThumb2', 'RightHandThumb3', 'RightHandThumb4',
+    'RightInFootExtraFinger', 'RightInFootIndex', 'RightInFootMiddle',
+    'RightInFootPinky', 'RightInFootRing', 'RightInFootThumb',
+    'RightInHandExtraFinger', 'RightInHandIndex', 'RightInHandMiddle',
+    'RightInHandPinky', 'RightInHandRing', 'RightInHandThumb', 'RightLeg',
+    'RightLegRoll', 'RightShoulder', 'RightShoulderExtra', 'RightToeBase',
+    'RightUpLeg', 'RightUpLegRoll', 'Spine', 'Spine1', 'Spine2', 'Spine3',
+    'Spine4', 'Spine5', 'Spine6', 'Spine7', 'Spine8', 'Spine9']
 
 
 class PHIKNode(pom.CNode):
@@ -369,6 +428,17 @@ class PHIKNode(pom.CNode):
         """
         return self.read_map()['Hips']
 
+    def to_jnt(self, name):
+        """Obtain joint with given bone name.
+
+        Args:
+            name (str): name of bone (eg. Hips, LeftFoot)
+
+        Returns:
+            (CJoint): matching joint
+        """
+        return self.read_map()[name]
+
     def to_jnts(self):
         """Read HIK joints from character definition.
 
@@ -437,7 +507,57 @@ def _find_map_src(trg, mapping):
     return _result
 
 
-def _skel_to_mapping(skel):  # pylint: disable=too-many-branches
+def _skel_to_mapping(skel):
+    """Obtain HIK mapping for the given skeleton.
+
+    If the bones of the skeleton correspond with the default HIK bone names
+    then an automatic mapping is built. Otherwise, a cached mapping is
+    required.
+
+    Args:
+        skel (CSkeleton): skeleton to read mapping from
+
+    Returns:
+        (tuple list): joint / bone name mapping list
+    """
+    _direct_map = _skel_to_direct_map(skel)
+    if _direct_map:
+        return _direct_map
+
+    _skel_map = skel.hik_map
+    if _skel_map:
+        return [
+            (skel.to_joint(_trg), _src)
+            for _src, _trg in _skel_map.items()]
+
+    return _skel_to_hardcoded_mapping(skel)
+
+
+def _skel_to_direct_map(skel):
+    """Test whether the given skeleton's bone correspond to HIK bone names.
+
+    If they are then a mapping is built.
+
+    Args:
+        skel (CSkeleton): skeleton to read mapping from
+
+    Returns:
+        (tuple list): joint / bone name mapping list
+        (None): if bones didn't match
+    """
+    _map = []
+
+    for _jnt in skel.joints:
+        _LOGGER.info(' - JNT %s', _jnt)
+        if _jnt.clean_name not in HIK_BONES:
+            _LOGGER.info(' - FAILED ON BONE %s', _jnt.clean_name)
+            return None
+        _map.append((_jnt, _jnt.clean_name))
+
+    return _map
+
+
+def _skel_to_hardcoded_mapping(skel):  # pylint: disable=too-many-branches
     """Obtain joint mapping for the given skeleton.
 
     Args:
@@ -903,13 +1023,7 @@ def build_hik(
 
     # Obtain mapping from target
     if isinstance(target, pom.CSkeleton):
-        _skel_map = target.hik_map
-        if _skel_map:
-            _mapping = [
-                (target.to_joint(_trg), _src)
-                for _src, _trg in _skel_map.items()]
-        else:
-            _mapping = _skel_to_mapping(target)
+        _mapping = _skel_to_mapping(target)
     else:
         _mapping = target
     assert isinstance(_mapping, list)
@@ -927,7 +1041,7 @@ def build_hik(
     except SystemError:
         pass
     _post_hiks = pom.find_nodes(type_='HIKCharacterNode')
-    _hikc = single(set(_post_hiks) - set(_pre_hiks))
+    _hikc = PHIKNode(single(set(_post_hiks) - set(_pre_hiks)))
 
     for _jnt, _hik in _mapping:
         _LOGGER.debug(' - BIND HIK %s -> %s', _jnt, _hik)
@@ -935,24 +1049,13 @@ def build_hik(
 
     # Straighten arms (for locking)
     if straighten_arms:
-        for _jnt in [
-                _find_map_src('LeftArm', _mapping),
-                _find_map_src('LeftForeArm', _mapping),
-                _find_map_src('RightArm', _mapping),
-                _find_map_src('RightForeArm', _mapping),
-        ]:
-            _jnt = pom.CJoint(_jnt)
-            _lx = _jnt.to_m().to_lx().normalized()
-            _x_plane = pom.CVector(_lx.x, 0, _lx.z)
-            _rz = _x_plane.angle_to(_lx)
-            _jnt.rz.set_val(_rz)
-
+        _straighten_arms(_hikc)
     set_current(_hikc)
     mel.eval('hikToggleLockDefinition()')
 
-    # Reset after straighten
-    if straighten_arms:
-        _skel.zero()
+    # # Reset after straighten
+    # if straighten_arms:
+    #     _skel.zero()
 
     _name = cmds.rename(_hikc, name)
     return find_hik(_name)
@@ -1155,3 +1258,64 @@ def set_source(hik, source):
     """
     _hik = find_hik(hik)
     _hik.set_source(source)
+
+
+def _straighten_arms(hik):
+    """Straighten arms to align with y-axis.
+
+    Args:
+        hik (PHIKNode): HIK to straighten arms of
+    """
+
+    for _side in ['Left', 'Right']:
+
+        _arm = hik.to_jnt(f'{_side}Arm')
+        _hand = hik.to_jnt(f'{_side}Hand')
+        _LOGGER.info(' - ARM %s -> %s', _arm, _hand)
+
+        def _read_diff():
+            return _hand.to_p().y - _arm.to_p().y  # pylint: disable=cell-var-from-loop
+
+        def _obt_reading(rz):
+            _arm.rz.set_val(rz)  # pylint: disable=cell-var-from-loop
+            return _read_diff(), float(rz)   # pylint: disable=cell-var-from-loop
+
+        # Interpolate through sorted list of readings
+        _map = [_obt_reading(0), _obt_reading(1)]
+        while True:
+
+            check_heart()
+            _map.sort()
+
+            for _idx, (_this_diff, _this_rz) in enumerate(_map[:-1]):
+                _next_diff, _next_rz = _map[_idx + 1]
+                if _this_diff > 0 and _next_diff > 0:
+                    _d_rz = _map[0][1] - _map[1][1]
+                    _direction = _d_rz / abs(_d_rz)
+                    _LOGGER.debug(' - : DIRECTION %s %s', _d_rz, _direction)
+                    _rz = _map[0][1] - _direction
+                    _LOGGER.debug(' - INSERT READING %s', _rz)
+                    break
+                if _this_diff < 0 < _next_diff:
+                    _rz = (_this_rz + _next_rz) / 2
+                    _LOGGER.debug(' - INTERP')
+                    break
+                if _this_diff < 0 and _next_diff < 0:
+                    continue
+                raise NotImplementedError
+            else:
+                assert len(_map) >= 2
+                _d_rz = _map[-1][1] - _map[-2][1]
+                _direction = _d_rz / abs(_d_rz)
+                _LOGGER.debug(' - DIRECTION %s %s', _d_rz, _direction)
+                _rz = _map[-1][1] + _direction
+                _LOGGER.debug(' - APPEND READING %s', _rz)
+
+            _reading = _obt_reading(_rz)
+            _map.append(_reading)
+            _diff_a = abs(_reading[0])
+            _LOGGER.debug(' - DIFF A %s', _diff_a)
+            if _diff_a < 0.01:
+                break
+
+            assert len(_map) < 100

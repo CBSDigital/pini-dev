@@ -266,12 +266,14 @@ def find_meshes(namespace=EMPTY, referenced=None, class_=None):
     Returns:
         (CMesh list): meshes
     """
+    _LOGGER.debug('FIND MESHES')
     _class = class_ or CMesh
     _meshes = []
     for _shp in cmds.ls(
             type='mesh', noIntermediate=True, allPaths=True, recursive=True):
 
         _tfm = to_parent(_shp)
+        _LOGGER.debug(' - ADD MESH %s %s', _tfm, _shp)
         _mesh = _class(_tfm)
 
         if referenced is not None and referenced != _mesh.is_referenced():

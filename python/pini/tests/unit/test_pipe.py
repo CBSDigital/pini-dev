@@ -532,6 +532,11 @@ class TestDiskPipe(unittest.TestCase):
         _LOGGER.info('JOBS %s', pipe.find_jobs())
         _job = pipe.find_job('Testing')
         _LOGGER.info('JOB %s', _job)
+
+        assert _job.settings['tokens'].get('output_name')
+        assert _job.settings['tokens']['output_name']['filter'] == '-.'
+        assert os.environ.get('PINI_PIPE_DEFAULT_SETTINGS')
+
         assert pipe.is_valid_token(
             token='output_name', value='aaa', job=_job)
         assert not pipe.is_valid_token(

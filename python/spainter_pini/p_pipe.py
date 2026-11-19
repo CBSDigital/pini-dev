@@ -617,8 +617,18 @@ def to_tex_output(seq, work=None, template=None):
 
     _work = work or pipe.CACHE.cur_work
     _tmpl = template or to_tex_template(_work)
+    _tokens = seq.chan.split('_')
 
     _chan = ''.join(_chr for _chr in seq.chan if _chr.isupper())
+
+    # Add bits token
+    _bits_token = single([
+        _token for _token in _tokens
+        if _token.endswith('bit') and
+        _token[:-3].isdigit()], catch=True)
+    if _bits_token:
+        _chan += f'_{_bits_token}'
+
     _tex_seq = _work.to_output(
         _tmpl, output_name=seq.shd, output_type=_chan, extn=seq.extn)
 

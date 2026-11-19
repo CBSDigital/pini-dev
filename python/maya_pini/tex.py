@@ -37,6 +37,15 @@ class _Shader(pom.CNode):
         """
         return self.plug[self.out_col_attr]
 
+    @property
+    def se(self):
+        """Obtain shading engine.
+
+        Returns:
+            (CNode): shading engine
+        """
+        return self.to_se()
+
     def assign_to(self, obj):
         """Assign this shader to the given object.
 
