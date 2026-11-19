@@ -1,3 +1,14 @@
+## [11.18.1] - Thu 2026-11-19 15:01
+### Summary
+ - Pini Helper:
+    - houdini blast/render bugfix timeline not reading playback range,
+### Updated
+ - pini.dcc.HouDCC.t_range use playblack range not full timeline,
+ - pini.pipe.CPOutputBase bugfix step not included in data,
+ - pini.pipe.CPOutputBase.to_output allow missing tag/output_name in trg template,
+ - pini.pipe.CPOutputBase.to_output bugfix entity missing from data,
+
+
 ## [11.18.0] - Thu 2026-11-19 12:58
 ### Summary
  - Pini Helper:

@@ -312,7 +312,7 @@ class HouDCC(BaseDCC):
         Returns:
             (float): end time
         """
-        return class_(hou.playbar.frameRange()[1])
+        return class_(hou.playbar.playbackRange()[1])
 
     def t_frame(self, class_=float):
         """Obtain current frame.
@@ -334,7 +334,7 @@ class HouDCC(BaseDCC):
         Returns:
             (float): start time
         """
-        return class_(hou.playbar.frameRange()[0])
+        return class_(hou.playbar.playbackRange()[0])
 
     def take_snapshot(self, file_):
         """Take snapshot of the current scene.

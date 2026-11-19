@@ -163,6 +163,7 @@ class CPOutputBase:
         self.step = self.data.get('step')
         if not self.step and self.work_dir:
             self.step = self.work_dir.step
+            self.data['step'] = self.step
 
         self.output_name = self.data.get('output_name')
         self.tag = self.data.get('tag')
@@ -610,13 +611,12 @@ class CPOutputBase:
         # Obtain template
         _tmpl = template or self.template.source
         if isinstance(_tmpl, str):
-            _has_key = {'tag': bool('tag' in kwargs or self.tag)}
-            if 'output_name' in kwargs:
-                _has_key['output_name'] = bool(kwargs['output_name'])
-            _LOGGER.debug(' - HAS KEY %s', _has_key)
+            _want_key = {
+                'tag': bool('tag' in kwargs or self.tag),
+                'output_name': bool('output_name' in kwargs or self.output_name)}
+            _LOGGER.debug(' - WANT KEY %s', _want_key)
             _tmpl = self.entity.find_template(
-                _tmpl, dcc_=kwargs.get('dcc_', self.dcc_),
-                has_key=_has_key)
+                _tmpl, dcc_=kwargs.get('dcc_', self.dcc_), want_key=_want_key)
         assert isinstance(_tmpl, pipe.CPTemplate)
         _LOGGER.debug(' - TEMPLATE %s', _tmpl)
 
@@ -632,6 +632,8 @@ class CPOutputBase:
             _data['ver'] = str(_data.pop('ver_n')).zfill(_ver_pad)
         if 'entity_path' not in _data:
             _data['entity_path'] = self.entity.path
+        if 'entity' not in _data:
+            _data['entity'] = self.entity.name
         _LOGGER.debug(' - DATA %s', _data)
 
         _path = _tmpl.format(**_data)
