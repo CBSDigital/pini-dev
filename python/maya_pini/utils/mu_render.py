@@ -183,7 +183,7 @@ def _exec_render_frame(
     if pre_frame_mel:
         _LOGGER.info(' - EXECUTING PRE FRAME MEL %s', pre_frame_mel)
         mel.eval(pre_frame_mel)
-    mu_eval.process_deferred_events()
+    mu_eval.process_deferred_events(verbose=0, catch=True)
     _exec_arnold_render(
         file_=_file, mode=mode, layer=layer, res=_res, cam=_cam)
     if post_frame:
@@ -514,7 +514,6 @@ def render(
         seq.view()
 
 
-@_revert_render_window
 @functools.wraps(_exec_render_frame)
 def render_frame(*args, **kwargs):
     """Render a single frame.
@@ -522,7 +521,12 @@ def render_frame(*args, **kwargs):
     Returns:
         (File): file that was rendered
     """
-    return _exec_render_frame(*args, **kwargs)
+    _kwargs = kwargs
+    _revert_window = _kwargs.pop('revert_window', True)
+    _func = _exec_render_frame
+    if _revert_window:
+        _func = _revert_render_window(_func)
+    return _func(*args, **_kwargs)
 
 
 def _obt_image_fmts_map():

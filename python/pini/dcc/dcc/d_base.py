@@ -275,7 +275,7 @@ class BaseDCC:
 
         if catch:
             return None
-        raise ValueError(_exps)
+        raise ValueError(_exps, match)
 
     def find_exporters(self, type_=None, filter_=None, profile=None):
         """Find render handlers for this dcc.

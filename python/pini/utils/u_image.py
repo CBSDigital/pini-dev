@@ -49,7 +49,7 @@ class Image(File):
         _fmts = {self.extn.lower(), _file.extn.lower()}
         if self.extn == _file.extn and not size:
             self.copy_to(_file, force=force)
-        elif 'exr' in _fmts:
+        elif {'exr', 'heic'} & _fmts:
             _colspace = {
                 ('exr', 'jpg'): 'iec61966_2_1',
             }.get((self.extn, _file.extn))

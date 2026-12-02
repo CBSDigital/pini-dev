@@ -1,3 +1,19 @@
+## [11.18.3] - Wed 2026-12-02 09:49
+### Summary
+ - Pini Helper:
+    - bugfix error on reference lookdev without geo (bshepperd),
+ - Sanity Check:
+    - check render globals added check for vray version,
+### Updated
+ - pini.utils.Image.convert added heic handling,
+ - pini.tools.pyui.PUMaya flush offscreen window settings,
+ - pini.tools.release.PRVersion allow int/float init,
+ - pini.tools.release.PRVersion allow init with missing minor/patch,
+ - pini.tools.sanity_check.CheckRenderGlobals added check renderer ver,
+ - pini.tools.helper ref lookdev allow missing geo,
+ - maya_pini.utils.render_frame added revert window flag,
+
+
 ## [11.18.2] - Thu 2026-11-19 15:45
 ### Summary
  - Pini Pipeline:

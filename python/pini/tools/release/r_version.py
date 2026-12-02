@@ -1,6 +1,6 @@
 """Tools for managing release versions."""
 
-from pini.utils import basic_repr
+from pini.utils import basic_repr, to_str
 
 RELEASE_TYPES = ('major', 'minor', 'patch')
 
@@ -12,17 +12,21 @@ class PRVersion:
     major/minor/patch indices (eg. 1.2.3).
     """
 
-    def __init__(self, string, mtime=None):
+    def __init__(self, ver, mtime=None):
         """Constructor.
 
         Args:
-            string (str): version string (eg. 1.2.3)
+            ver (str|int|float): version string (eg. 1.2.3, 1.2, 1)
             mtime (float): release time
         """
-        self.string = string
-        _tokens = [int(_token) for _token in string.split('.')]
-        self.major, self.minor, self.patch = _tokens
-        self.cmp_str = '.'.join(f'{_val:03d}' for _val in _tokens)
+
+        _tokens = [int(_token) for _token in to_str(ver).split('.')]
+        self.string = '.'.join(str(_token) for _token in _tokens)
+
+        self.major = _tokens[0]
+        self.minor = _tokens[1] if len(_tokens) > 1 else None
+        self.patch = _tokens[2] if len(_tokens) > 2 else None
+        self.cmp_str = '.'.join(f'{_val or 0:03d}' for _val in _tokens)
         self.mtime = mtime
 
     def to_str(self) -> str:

@@ -1271,15 +1271,18 @@ def _apply_create_ref(output, namespace, attach_to):
     if attach_to:
         assert isinstance(attach_to, str)
         _LOGGER.info(' - APPLY ATTACH %s -> %s', _ref, attach_to)
-        _trg = dcc.find_pipe_ref(namespace=attach_to)
-        _LOGGER.info(
-            ' - TRG %s %s %s', _trg, _trg.output.content_type, _trg.output)
-        if output.content_type == 'CurvesMb':
-            _trg.attach_anim(_ref)
-        elif output.content_type == 'ShadersMa':
-            _trg.attach_shaders(_ref)
+        _trg = dcc.find_pipe_ref(namespace=attach_to, catch=True)
+        if not _trg:
+            _LOGGER.info(' - ATTACH TRG %s NOT FOUND', attach_to)
         else:
-            raise NotImplementedError(output.content_type)
+            _LOGGER.info(
+                ' - TRG %s %s %s', _trg, _trg.output.content_type, _trg.output)
+            if output.content_type == 'CurvesMb':
+                _trg.attach_anim(_ref)
+            elif output.content_type == 'ShadersMa':
+                _trg.attach_shaders(_ref)
+            else:
+                raise NotImplementedError(output.content_type)
 
 
 def _output_to_task_label(out):

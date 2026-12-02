@@ -8,6 +8,7 @@ from maya.app.renderSetup.views import renderSetup
 
 from pini import dcc, pipe
 from pini.utils import single, wrap_fn, is_camel, to_camel
+from pini.tools import release
 
 from maya_pini import ref, open_maya as pom
 from maya_pini.utils import (
@@ -380,6 +381,7 @@ class CheckRenderGlobals(SCMayaCheck):
 
         self.check_cur_work()
         self.check_renderer()
+        self._check_renderer_ver()
 
         self.write_log('renderer %s', _ren)
 
@@ -469,6 +471,26 @@ class CheckRenderGlobals(SCMayaCheck):
             'globals window',
             fix=_init_render_globals)
         return False
+
+    def _check_renderer_ver(self):
+        """Check renderer version."""
+        _ren = cur_renderer()
+        self.write_log('check renderer ver %s', _ren)
+        _min_ver = self.settings.get(_ren, {}).get('min_ver')
+        if not _min_ver:
+            self.write_log(' - no min ver found')
+            return
+        _min_ver = release.PRVersion(_min_ver)
+        self.write_log(' - min ver %s', _min_ver)
+        if _ren == 'vray':
+            _cur_ver = release.PRVersion(cmds.vray('version'))
+        else:
+            raise NotImplementedError(_ren)
+        self.write_log(' - cur ver %s', _cur_ver)
+        if _cur_ver < _min_ver:
+            self.add_fail(
+                f'Current {_ren} version {_cur_ver.to_str()} is less than '
+                f'studio minimum {_min_ver.to_str()} and should be updated')
 
     def _rs_check_for_bad_tags(self):
         """Check for bad tags in redshift render.

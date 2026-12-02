@@ -38,6 +38,7 @@ class PUMayaUi(pu_base.PUBaseUi):
         _name = self.uid
         if cmds.window(_name, exists=True):
             cmds.deleteUI(_name, window=True)
+        self._remove_offscreen_window_pref()
         cmds.window(
             self.uid, title=self.title,
             iconName='Short Name', closeCommand=self.close_event,
@@ -49,6 +50,31 @@ class PUMayaUi(pu_base.PUBaseUi):
         cmds.columnLayout(self.master, adjustableColumn=1)
 
         super().init_ui()
+
+    def _remove_offscreen_window_pref(self):
+        """Remove stale window position preference.
+
+        Maya restores the last position of a named window from its window
+        preferences. If screens have been added/removed or resolution/
+        scaling has changed (eg. via remote desktop), this can leave the
+        window offscreen. The saved position is checked and the preference
+        is removed if the window's title bar would not be visible, so that
+        maya falls back to its default placement.
+        """
+        _name = self.uid
+        if not cmds.windowPref(_name, exists=True):
+            return
+        _top, _left = cmds.windowPref(_name, query=True, topLeftCorner=True)
+        _width = cmds.windowPref(_name, query=True, width=True)
+        _LOGGER.debug(
+            ' - WINDOW PREF %s top=%d left=%d width=%d',
+            _name, _top, _left, _width)
+        if qt.rect_is_visible((_left, _top), (_width, 100)):
+            return
+        _LOGGER.info(
+            ' - REMOVING OFFSCREEN WINDOW PREF %s top=%d left=%d',
+            _name, _top, _left)
+        cmds.windowPref(_name, remove=True)
 
     def add_menu(self, name):
         """Add menu to interface.

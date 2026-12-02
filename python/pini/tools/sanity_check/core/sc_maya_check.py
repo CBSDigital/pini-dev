@@ -183,7 +183,7 @@ class SCMayaCheck(sc_check.SCCheck):
             _LOGGER.debug(' - ADDED FAIL %s', _fail)
 
     def check_renderer(self):
-        """Check whther the current renderer is implemented.
+        """Check whether the current renderer is implemented.
 
         Returns:
             (bool): whether check passed

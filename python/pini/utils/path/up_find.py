@@ -129,7 +129,7 @@ def _read_find_data(
     if not _exists:
         if catch_missing:
             return _data
-        raise OSError('Missing dir ' + dir_.path)
+        raise OSError(f'Missing dir {dir_.path}')
 
     # Decrement depth
     _depth = depth

@@ -612,8 +612,10 @@ class CPOutputBase:
         _tmpl = template or self.template.source
         if isinstance(_tmpl, str):
             _want_key = {
-                'tag': bool('tag' in kwargs or self.tag),
-                'output_name': bool('output_name' in kwargs or self.output_name)}
+                'tag': bool(
+                    'tag' in kwargs or self.tag),
+                'output_name': bool(
+                    'output_name' in kwargs or self.output_name)}
             _LOGGER.debug(' - WANT KEY %s', _want_key)
             _tmpl = self.entity.find_template(
                 _tmpl, dcc_=kwargs.get('dcc_', self.dcc_), want_key=_want_key)
