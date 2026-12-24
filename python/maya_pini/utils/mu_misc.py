@@ -4,7 +4,7 @@ import logging
 
 from maya import cmds, mel
 
-from pini.utils import single, check_heart, abs_path
+from pini.utils import single, check_heart, abs_path, to_str
 
 from .mu_dec import restore_ns
 
@@ -156,6 +156,32 @@ def create_attr(plug, value):
     return _plug
 
 
+def check_str(str_):
+    """Check string is compatible with maya.
+
+    Maya uses a legacy string encoding which disagrees with some
+    characters (eg. chinese/accented characters). This checks that
+    all the characters in the given string are maya friendly.
+
+    Args:
+        str_ (str): string to check
+    """
+    _str = to_str(str_)
+    for _idx, _char in enumerate(_str):
+        try:
+            _char.encode("mbcs")
+        except UnicodeEncodeError as _exc:
+            _msg = f'Bad char "{_char}" at {_idx} in'
+            _point = ' ' * _idx + '^'
+            raise ValueError(f'{_msg}\n{_str}\n{_point}') from _exc
+
+
+def cycle_check():
+    """Make sure cycle check is disabled."""
+    if cmds.cycleCheck(query=True, evaluation=True):
+        cmds.cycleCheck(evaluation=False)
+
+
 def cur_file():
     """Get path to current scene.
 
@@ -166,12 +192,6 @@ def cur_file():
     if _file == 'unknown':
         return None
     return str(_file)
-
-
-def cycle_check():
-    """Make sure cycle check is disabled."""
-    if cmds.cycleCheck(query=True, evaluation=True):
-        cmds.cycleCheck(evaluation=False)
 
 
 def fix_dup_name(geo, idxs=None, reject=None):

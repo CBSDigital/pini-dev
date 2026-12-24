@@ -51,6 +51,17 @@ class CRenderLayer(wrapper.CNode):
         """
         return bool(self.plug['renderable'].get_val())
 
+    def set_as_current(self):
+        """Set as current render layer."""
+        if self == cur_render_layer():
+            return
+        _rs = renderSetup.instance()
+        if self == 'defaultRenderLayer':
+            _lyr = _rs.getDefaultRenderLayer()
+        else:
+            _lyr = _rs.getRenderLayer(self.pass_name)
+        _rs.switchToLayer(_lyr)
+
     def set_pass_name(self, pass_name):
         """Update this layer's pass name.
 

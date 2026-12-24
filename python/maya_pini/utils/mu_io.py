@@ -210,13 +210,13 @@ def load_redshift_proxy(path, name='proxy'):
         f'"{_cmd_path}", "{_name}")')
     _LOGGER.debug(' - CMD %s', _cmd)
     _pxy, _shp = mel.eval(_cmd)
-    _LOGGER.debug(' - PXY %s', _pxy)
+    _LOGGER.debug(' - PXY / SHP %s %s', _pxy, _shp)
 
     # Clean up
     _mesh = pom.CMesh(mu_misc.to_parent(_shp))
     _mesh.rename(name)
     _LOGGER.debug(' - MESH %s', _mesh)
-    _mesh.proxy = pom.CDagNode(_pxy)
+    _mesh.proxy = pom.CNode(_pxy)
     assert hasattr(_mesh, 'proxy')
     _mesh.set_outliner_col('Coral')
     assert isinstance(_mesh, pom.CMesh)

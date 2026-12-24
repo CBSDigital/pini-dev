@@ -505,6 +505,22 @@ class CheckForCameras(core.SCMayaCheck):
             self.add_fail(f'Camera {_cam} inside asset hierarchy', node=_cam)
 
 
+class CheckForAnim(core.SCMayaCheck):
+    """Check for animation in rigs/models."""
+
+    task_filter = 'model rig'
+
+    def run(self):
+        """Run this check."""
+        _anims = pom.find_nodes('animCurve', referenced=False)
+        if not _anims:
+            return
+        self.write_log('anim %s', _anims)
+        self.add_fail(
+            f'Found {len(_anims):d} anim curves',
+            fix=wrap_fn(cmds.delete, _anims))
+
+
 class CheckUVs(core.SCMayaCheck):
     """Check UVs on current scene geo."""
 

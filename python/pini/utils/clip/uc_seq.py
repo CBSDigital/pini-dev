@@ -257,7 +257,12 @@ class Seq(uc_clip.Clip):  # pylint: disable=too-many-public-methods
         """
         from pini import qt, icons
 
-        _frames = frames or self.to_frames(force=True)
+        _all_frames = self.to_frames(force=True)
+        if frames:
+            _frames = sorted(set(frames) & set(_all_frames))
+        else:
+            _frames = _all_frames
+
         if _frames and not force:
             if len(_frames) == 1:
                 _fr_str = str(single(_frames))

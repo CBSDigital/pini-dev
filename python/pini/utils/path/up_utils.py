@@ -209,7 +209,7 @@ def restore_cwd(func):
 
 def search_dir_files_for_text(
         dir_, text=None, filter_=None, file_filter=None, edit=False,
-        extns=('py', ), encoding=None):
+        extns=('py', ), encoding=None, case_sensitive=True):
     """Search text in files in the given directory.
 
     Args:
@@ -220,18 +220,20 @@ def search_dir_files_for_text(
         edit (bool): edit first match and exit
         extns (tuple): file extensions to match
         encoding (str): override file encoding
+        case_sensitive (bool): text/filter are case sensitive
     """
     from pini.utils import Dir
     _dir = Dir(dir_)
     _files = _dir.find(type_='f', filter_=file_filter, extns=extns)
     _LOGGER.info('FOUND %d FILES', len(_files))
     search_files_for_text(
-        _files, text=text, filter_=filter_, edit=edit, encoding=encoding)
+        _files, text=text, filter_=filter_, edit=edit, encoding=encoding,
+        case_sensitive=case_sensitive)
 
 
 def search_files_for_text(
         files, text=None, filter_=None, edit=False, encoding='utf-8-sig',
-        progress=True, catch=False):
+        case_sensitive=True, progress=True, catch=False):
     """Search  a list of files for text.
 
     Args:
@@ -240,6 +242,7 @@ def search_files_for_text(
         filter_ (str): per line filter
         edit (bool): edit first match and exit
         encoding (str): override file encoding
+        case_sensitive (bool): text/filter are case sensitive
         progress (bool): show progress
         catch (bool): no error if file fails to open
 
@@ -266,7 +269,8 @@ def search_files_for_text(
 
         # Check file contents
         _printed_path, _n_file_lines = _search_file_contents(
-            file_=_file, body=_body, text=text, filter_=filter_, edit=edit)
+            file_=_file, body=_body, text=text, filter_=filter_, edit=edit,
+            case_sensitive=case_sensitive)
         _n_lines += _n_file_lines
         if _printed_path:
             _n_files += 1
@@ -279,7 +283,7 @@ def search_files_for_text(
     return True
 
 
-def _search_file_contents(file_, body, text, filter_, edit):
+def _search_file_contents(file_, body, text, filter_, edit, case_sensitive):
     """Apply search to file contents.
 
     Args:
@@ -288,23 +292,31 @@ def _search_file_contents(file_, body, text, filter_, edit):
         text (str): exact text to search for
         filter_ (str): per line filter
         edit (bool): edit first match and exit
+        case_sensitive (bool): text/filter are case sensitive
     """
     from pini.utils import File, passes_filter, abs_path
+
+    _text = text
+    if _text and not case_sensitive:
+        _text = _text.lower()
 
     # Check line of file
     _printed_path = False
     _n_lines = 0
     for _idx, _line in enumerate(body.split('\n')):
 
+        if not case_sensitive:
+            _line = _line.lower()
+
         # Check line
         try:
-            _text_in_line = text and text in _line
+            _text_in_line = _text and _text in _line
         except UnicodeDecodeError:
             continue
 
         try:
             _filter_in_line = filter_ and passes_filter(
-                _line, filter_, case_sensitive=True)
+                _line, filter_, case_sensitive=case_sensitive)
         except UnicodeDecodeError:
             continue
 

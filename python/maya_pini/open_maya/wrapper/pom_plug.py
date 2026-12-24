@@ -690,19 +690,6 @@ class CPlug(om.MPlug):  # pylint: disable=too-many-public-methods
         """
         set_enum(str(self), val)
 
-    def set_infinity(self, mode='linear'):
-        """Set infinity behaviour of this plug's animation.
-
-        Default is pre/post linear.
-
-        Args:
-            mode (str): infinity mode to apply
-        """
-        from pini.utils import apply_deprecation
-        apply_deprecation('02/07/26', 'Use CAnimCurve.set_infinity')
-        assert mode in ['cycle', 'cycleRelative', 'linear']
-        cmds.setInfinity(self, preInfinite=mode, postInfinite=mode)
-
     def set_key(self, val=None, frame=None, tangents='spline'):
         """Set keyframe on this plug.
 
@@ -993,6 +980,7 @@ def plus_plug(
     else:
         raise ValueError(f'Unable to determine type {input1}/{input2}')
     _size = {
+        'bool': 1,
         'double': 1,
         'double3': 3,
         'doubleLinear': 1,

@@ -177,6 +177,7 @@ def to_time_t(val=None):
         for _fmt in (
                 '%d/%m/%y',
                 '%d/%m/%y %H:%M',
+                '%d/%m/%y %H:%M:%S',
 
                 '%y%m%d',
                 '%y%m%d %H:%M',

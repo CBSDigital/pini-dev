@@ -322,8 +322,11 @@ class CSkeleton:  # pylint: disable=too-many-public-methods
             (PHIKNode): HIK system
         """
         from maya_pini import hik
-        _node = single(
-            self.root.plug['Character'].find_connections(plugs=False))
+        _char_p = self.root.plug['Character']
+        _hiks = sorted(set(_char_p.find_connections(plugs=False)))
+        if len(_hiks) > 1:
+            raise RuntimeError(_hiks)
+        _node = single(_hiks)
         return hik.PHIKNode(_node)
 
     def find_joint(self, name, side=None, catch=True):
@@ -502,17 +505,24 @@ class CSkeleton:  # pylint: disable=too-many-public-methods
         for _jnt in self.joints:
             _jnt.set_col(col, mode=mode)
 
-    def set_hik_map(self, map_):
+    def set_hik_map(self, map_=None):
         """Set HIK map for this skeleton.
 
         Args:
             map_ (dict): map to apply
         """
         _LOGGER.info('SET HIK MAP')
-        _file = File(_HIK_MAPPINGS_FMT.format(name=self.name))
-        _LOGGER.info(' - FILE %s', _file)
-        assert isinstance(map_, dict)
-        for _hik_jnt, _jnt_name in map_.items():
+
+        # Obtain map
+        _map = map_
+        if not _map:
+            _hik = self.find_hik()
+            assert _hik
+            _map = _hik.read_map(result='clean')
+
+        # Check map is correct format
+        assert isinstance(_map, dict)
+        for _hik_jnt, _jnt_name in _map.items():
             assert isinstance(_hik_jnt, str)
             assert isinstance(_jnt_name, str)
             _jnt = to_node(_jnt_name, namespace=self.namespace)
@@ -520,7 +530,11 @@ class CSkeleton:  # pylint: disable=too-many-public-methods
                 '   - CHECK JNT %s %s -> %s', _hik_jnt, _jnt_name, _jnt)
             assert cmds.objExists(_jnt)
             assert _jnt in self.joints
-        _file.write_yml(map_)
+
+        # Write to file
+        _file = File(_HIK_MAPPINGS_FMT.format(name=self.name))
+        _LOGGER.info(' - FILE %s', _file)
+        _file.write_yml(_map)
         self._read_hik_map(force=True)  # Update cache
 
     def set_joint_radius(self, radius):

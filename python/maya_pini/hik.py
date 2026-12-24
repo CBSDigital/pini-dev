@@ -288,7 +288,7 @@ class PHIKNode(pom.CNode):
         self.set_current()
 
         _src = SRC_LIST.get_val().strip()
-        _LOGGER.info(' - SOURCE %s = %s', self, _src)
+        _LOGGER.debug(' - SOURCE %s = %s', self, _src)
         if _src == CONTROL_RIG:
             _result = CONTROL_RIG
         elif _src == STANCE:
@@ -359,8 +359,8 @@ class PHIKNode(pom.CNode):
 
         # Run HIK mel
         _LOGGER.debug('   - SELECTING %s', self)
-        mel.eval(f'hikEnableCharacter("{self}", false)')
         mel.eval(f'hikSetCurrentCharacter {self}')
+        mel.eval(f'hikSetCurrentSourceFromCharacter("{self}")')
         mel.eval('hikUpdateSourceList()')
 
         if not CHAR_LIST.get_val() == self:
@@ -368,7 +368,6 @@ class PHIKNode(pom.CNode):
             CHAR_LIST.set_val(str(self), catch=True)
             process_deferred_events()
 
-        # assert CHAR_LIST.get_val() == self
         _LOGGER.debug(' - CURRENT CHAR %s', CHAR_LIST.get_val())
         cmds.refresh()
 

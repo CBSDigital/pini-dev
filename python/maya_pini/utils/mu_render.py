@@ -208,8 +208,6 @@ def _exec_arnold_render(file_, mode, layer, res, cam, check_size=False):
         cam (CCamera): render camera
         check_size (bool): check render size to flag blank frames
     """
-    from maya_pini import open_maya as pom
-
     _LOGGER.debug(' - FILE %s', file_)
     assert not file_.exists()
     assert '~' not in file_.path
@@ -222,8 +220,6 @@ def _exec_arnold_render(file_, mode, layer, res, cam, check_size=False):
         arnoldRender.arnoldRender(
             res[0], res[1], True, True, cam, ' -layer ' + layer)
     elif mode in ('mel', None):
-        if layer != pom.cur_render_layer():
-            raise NotImplementedError(layer)
         cmds.renderWindowEditor('renderView', edit=True, currentCamera=cam)
         mel.eval('renderSequence')
     elif mode == 'ArnoldRenderView':
@@ -598,7 +594,7 @@ def set_render_extn(extn: str, catch=False):
     _extn = extn
     _ren = cur_renderer()
     if _ren == 'arnold':
-        mu_eval.process_deferred_events()
+        mu_eval.process_deferred_events(catch=True)
         pom.CPlug('defaultArnoldDriver.aiTranslator').set_val(_extn)
     elif _ren == 'mayaSoftware':
         _map = _obt_image_fmts_map()

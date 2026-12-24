@@ -475,12 +475,13 @@ def _copy_frame_as_thumb(image, thumb, max_aspect=2.0, height=100):
     _pix.save_as(thumb, force=True)
 
 
-def blast_frame(file_, settings='Nice', force=False):
+def blast_frame(file_, settings='Nice', res='Full', force=False):
     """Blast a single frame.
 
     Args:
         file_ (File): file to write to
         settings (str): blast settings mode
+        res (str|tuple): blast res - eg. Full, Half, (320, 180)
         force (bool): overwrite without confirmation
     """
     _file = File(file_)
@@ -490,7 +491,7 @@ def blast_frame(file_, settings='Nice', force=False):
     _tmp_seq = TMP.to_seq('tmp.%04d.' + _file.extn)
     _tmp_seq.delete(force=True)
     assert not _tmp_seq.exists()
-    blast(clip=_tmp_seq, range_=_rng, settings=settings)
+    blast(clip=_tmp_seq, range_=_rng, settings=settings, res=res)
     assert _tmp_seq.exists()
     _tmp_file = File(_tmp_seq[_frame])
     _tmp_file.move_to(_file)

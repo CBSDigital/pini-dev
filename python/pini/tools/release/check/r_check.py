@@ -177,6 +177,7 @@ class CheckFile(MetadataFile):
                 _issues, 'Checking {:d} pycodestyle issue{}',
                 stack_key="PycodestyleCheckFile"):
             _LOGGER.info(' - ISSUE %s %s', _issue, _issue.desc)
+            _LOGGER.info(' - FILE LINE=%d %s', _issue.line_n, self)
             raise _issue.to_error(self)
         _LOGGER.info(' - PYCODESTYLE SUCCESSFUL %s', self.path)
 
@@ -195,6 +196,7 @@ class CheckFile(MetadataFile):
                 _issues, 'Checking {:d} pylint issue{}',
                 stack_key="PylintCheckFile"):
             _LOGGER.info(' - ISSUE %s %s %s', _issue, _issue.name, _issue.desc)
+            _LOGGER.info(' - FILE LINE=%d %s', _issue.line_n, self)
             _LOGGER.info(' - DISABLE # pylint: disable=%s', _issue.name)
             raise _issue.to_error(self)
         _LOGGER.debug(' - LINT SUCCESSFUL %s', self.path)

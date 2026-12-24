@@ -1,3 +1,26 @@
+## [11.19.0] - Thu 2026-12-24 12:52
+### Summary
+ - Pini Helper:
+    - maya bugfix error on load redshift proxy (mcapton),
+### Updated
+ - pini.utils search_dir_files_for_text/search_files_for_text added cast_sensitive arg,
+ - pini.utils.Seq.delete allow partial delete via frames arg,
+ - pini.utils.to_time_t added %d/%m/%y %H:%M:%S fmt handling,
+ - pini.tools.sanity_check.CheckForAnim added,
+ - maya_pini.utils.check_str added,
+ - maya_pini.utils.blast_frame added res arg,
+ - maya_pini.utils.process_deferred_events added handling for stalled events,
+ - maya_pini.utils.load_redshift_proxy,
+ - maya_pini.open_maya.CPlug.set_infinity removed deprecated method,
+ - maya_pini.open_maya.CPlug.plus added bool handling,
+ - maya_pini.open_maya.CRenderLayer.set_as_current added,
+ - maya_pini.open_maya.CSkeleton.find_hik bugfix error on multiple connections,
+ - maya_pini.open_maya.CSkeleton.set_hik_map use current if no map passed,
+ - maya_pini.hik.PHIK.set_current bugfix setting source to None,
+ - hou_pini.utils.add_parm added handling for existing parm,
+ - hou_pini.utils.add_parm added float handling,
+
+
 ## [11.18.3] - Wed 2026-12-02 09:49
 ### Summary
  - Pini Helper:
